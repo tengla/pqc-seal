@@ -19,6 +19,9 @@ tasks:
   build:
     desc: Build the encrypt and decrypt binaries into ./dist
     cmd: go build -o dist/ ./cmd/...
+  build-lib:
+    desc: Build the shared library for FFI use into ./dist (libpqs and libpqs.h)
+    cmd: go build -buildmode=c-shared -o dist/libpqs.{{if eq OS "darwin"}}dylib{{else if eq OS "windows"}}dll{{else}}so{{end}} ./ffi
   encrypt:
     desc: 'Encrypt and sign a file: task encrypt [IN=secret.txt] [OUT=<IN>.pqs]'
     vars:
