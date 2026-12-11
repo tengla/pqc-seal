@@ -31,66 +31,83 @@ type pemKey struct {
 	data []byte
 }
 
-// LoadEncryptionKey reads the recipient's public key from a PEM file of
+// ParseEncryptionKey reads the recipient's public key from PEM data made of
 // X.509 SubjectPublicKeyInfo blocks, as written by `openssl pkey -pubout`.
 //
-// A file with one ML-KEM key selects pure ML-KEM. A file with an ML-KEM-768
-// key and an X25519 key, in either order, selects the hybrid
-// MLKEM768-X25519 KEM (X-Wing), which stays secure as long as either of the
-// two algorithms does.
-func LoadEncryptionKey(path string) (hpke.PublicKey, error) {
-	keys, err := readKeys(path, "PUBLIC KEY", parsePublicKey)
+// One ML-KEM key selects pure ML-KEM. An ML-KEM-768 key and an X25519 key, in
+// either order, select the hybrid MLKEM768-X25519 KEM (X-Wing), which stays
+// secure as long as either of the two algorithms does.
+func ParseEncryptionKey(pemData []byte) (hpke.PublicKey, error) {
+	keys, err := parseKeys(pemData, "PUBLIC KEY", parsePublicKey)
 	if err != nil {
 		return nil, err
 	}
-	pk, err := encryptionKey(keys)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return pk, nil
+	return encryptionKey(keys)
 }
 
-// LoadDecryptionKey reads the private counterpart of a key accepted by
-// LoadEncryptionKey from a PEM file of unencrypted PKCS#8 blocks, as written
-// by `openssl genpkey`.
-func LoadDecryptionKey(path string) (hpke.PrivateKey, error) {
-	keys, err := readKeys(path, "PRIVATE KEY", parsePrivateKey)
+// ParseDecryptionKey reads the private counterpart of a key accepted by
+// ParseEncryptionKey from PEM data made of unencrypted PKCS#8 blocks, as
+// written by `openssl genpkey`.
+func ParseDecryptionKey(pemData []byte) (hpke.PrivateKey, error) {
+	keys, err := parseKeys(pemData, "PRIVATE KEY", parsePrivateKey)
 	if err != nil {
 		return nil, err
 	}
-	sk, err := decryptionKey(keys)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return sk, nil
+	return decryptionKey(keys)
 }
 
-// LoadSigningKey reads an ML-DSA private key from an unencrypted PKCS#8 PEM
-// file as written by `openssl genpkey`.
-func LoadSigningKey(path string) (*mldsa.PrivateKey, error) {
-	keys, err := readKeys(path, "PRIVATE KEY", parsePrivateKey)
+// ParseSigningKey reads an ML-DSA private key from unencrypted PKCS#8 PEM
+// data, as written by `openssl genpkey`.
+func ParseSigningKey(pemData []byte) (*mldsa.PrivateKey, error) {
+	keys, err := parseKeys(pemData, "PRIVATE KEY", parsePrivateKey)
 	if err != nil {
 		return nil, err
 	}
-	sk, err := signingKey(keys)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return sk, nil
+	return signingKey(keys)
 }
 
-// LoadVerificationKey reads an ML-DSA public key from a PEM file as written
+// ParseVerificationKey reads an ML-DSA public key from PEM data, as written
 // by `openssl pkey -pubout` (X.509 SubjectPublicKeyInfo).
-func LoadVerificationKey(path string) (*mldsa.PublicKey, error) {
-	keys, err := readKeys(path, "PUBLIC KEY", parsePublicKey)
+func ParseVerificationKey(pemData []byte) (*mldsa.PublicKey, error) {
+	keys, err := parseKeys(pemData, "PUBLIC KEY", parsePublicKey)
 	if err != nil {
 		return nil, err
 	}
-	pk, err := verificationKey(keys)
+	return verificationKey(keys)
+}
+
+// LoadEncryptionKey is ParseEncryptionKey for a PEM file.
+func LoadEncryptionKey(path string) (hpke.PublicKey, error) {
+	return loadKey(path, ParseEncryptionKey)
+}
+
+// LoadDecryptionKey is ParseDecryptionKey for a PEM file.
+func LoadDecryptionKey(path string) (hpke.PrivateKey, error) {
+	return loadKey(path, ParseDecryptionKey)
+}
+
+// LoadSigningKey is ParseSigningKey for a PEM file.
+func LoadSigningKey(path string) (*mldsa.PrivateKey, error) {
+	return loadKey(path, ParseSigningKey)
+}
+
+// LoadVerificationKey is ParseVerificationKey for a PEM file.
+func LoadVerificationKey(path string) (*mldsa.PublicKey, error) {
+	return loadKey(path, ParseVerificationKey)
+}
+
+func loadKey[K any](path string, parse func([]byte) (K, error)) (K, error) {
+	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
+		var zero K
+		return zero, err
 	}
-	return pk, nil
+	key, err := parse(data)
+	if err != nil {
+		var zero K
+		return zero, fmt.Errorf("%s: %w", path, err)
+	}
+	return key, nil
 }
 
 func encryptionKey(keys []pemKey) (hpke.PublicKey, error) {
@@ -218,13 +235,9 @@ func mldsaForOID(oid asn1.ObjectIdentifier) (mldsa.Parameters, error) {
 	return mldsa.Parameters{}, fmt.Errorf("unsupported key algorithm %v (want ML-DSA-44, ML-DSA-65 or ML-DSA-87)", oid)
 }
 
-// readKeys parses every PEM block in the file, all of which must be of the
+// parseKeys parses every PEM block in data, all of which must be of the
 // given type.
-func readKeys(path, pemType string, parse func(der []byte) (pemKey, error)) ([]pemKey, error) {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
+func parseKeys(data []byte, pemType string, parse func(der []byte) (pemKey, error)) ([]pemKey, error) {
 	var keys []pemKey
 	for {
 		var block *pem.Block
@@ -232,16 +245,16 @@ func readKeys(path, pemType string, parse func(der []byte) (pemKey, error)) ([]p
 			break
 		}
 		if block.Type != pemType {
-			return nil, fmt.Errorf("%s: expected a %q PEM block, found %q", path, pemType, block.Type)
+			return nil, fmt.Errorf("expected a %q PEM block, found %q", pemType, block.Type)
 		}
 		key, err := parse(block.Bytes)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", path, err)
+			return nil, err
 		}
 		keys = append(keys, key)
 	}
 	if len(keys) == 0 {
-		return nil, fmt.Errorf("%s: no PEM data found", path)
+		return nil, errors.New("no PEM data found")
 	}
 	return keys, nil
 }
