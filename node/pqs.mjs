@@ -101,8 +101,13 @@ function bytes(value, name) {
   throw new TypeError(`${name} must be a Buffer, Uint8Array or string`);
 }
 
+// An empty key is refused: the library reads a zero length as "no key", which
+// would skip signing or verifying without saying so.
 function optionalBytes(value, name) {
-  return value === undefined || value === null ? null : bytes(value, name);
+  if (value === undefined || value === null) return null;
+  const key = bytes(value, name);
+  if (key.length === 0) throw new TypeError(`${name} is empty`);
+  return key;
 }
 
 // takeBytes copies a result out of the library's memory and releases it.
