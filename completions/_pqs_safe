@@ -1,0 +1,55 @@
+#compdef encrypt decrypt
+
+# zsh completion for the pqs-safe encrypt and decrypt commands.
+#
+# Either put this directory on fpath before compinit runs:
+#     fpath=(/path/to/pqs-safe/completions $fpath)
+# or source this file after compinit has run:
+#     source /path/to/pqs-safe/completions/_pqs_safe
+
+# Glob qualifiers: is $REPLY a PEM file that starts with a public/private key?
+_pqs_safe_is_public() {
+  local line
+  read -r line < $REPLY 2>/dev/null
+  [[ $line == '-----BEGIN PUBLIC KEY-----'* ]]
+}
+_pqs_safe_is_private() {
+  local line
+  read -r line < $REPLY 2>/dev/null
+  [[ $line == '-----BEGIN PRIVATE KEY-----'* ]]
+}
+
+_pqs_safe() {
+  local -a args
+  local public='_files -g "*.pem(-.+_pqs_safe_is_public)"'
+  local private='_files -g "*.pem(-.+_pqs_safe_is_private)"'
+
+  case ${service:t} in
+    encrypt)
+      args=(
+        "-key[recipient's public key: ML-KEM, or ML-KEM-768 + X25519 for hybrid (required)]:public key:$public"
+        "-sign[sign the file with your ML-DSA private key]:ML-DSA private key:$private"
+        '-in[file to encrypt (default: stdin)]:file to encrypt:_files'
+        '-out[where to write the encrypted file (default: stdout)]:encrypted file:_files'
+      )
+      ;;
+    decrypt)
+      args=(
+        "-key[your private key: ML-KEM, or ML-KEM-768 + X25519 for hybrid (required)]:private key:$private"
+        "-verify[fail unless the file is signed by this ML-DSA public key]:sender's ML-DSA public key:$public"
+        '-in[file to decrypt (default: stdin)]:encrypted file:_files -g "*.pqs(-.)"'
+        '-out[where to write the decrypted file (default: stdout)]:decrypted file:_files'
+      )
+      ;;
+  esac
+
+  _arguments : $args '(- *)'{-h,-help}'[show usage]'
+}
+
+if [[ $funcstack[1] == _pqs_safe ]]; then
+  # Autoloaded from fpath: this file is the body of the completion function.
+  _pqs_safe "$@"
+else
+  # Sourced directly.
+  compdef _pqs_safe encrypt decrypt
+fi
