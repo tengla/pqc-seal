@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  GREETING: |-
+    world!
+
+tasks:
+  genkeys:
+    cmds:
+      - openssl genpkey -algorithm ML-KEM-768 -out hybrid-private.pem
+      - openssl pkey -in hybrid-private.pem -pubout -out hybrid-public.pem
+      - openssl genpkey -algorithm X25519 -out x.pem
+      - openssl pkey -in x.pem -pubout >> hybrid-public.pem
+      - cat x.pem >> hybrid-private.pem && rm x.pem
+      - openssl genpkey -algorithm ML-DSA-65 -out signing-private.pem
+      - openssl pkey -in signing-private.pem -pubout -out signing-public.pem
+  encrypt:
+    desc: 'Encrypt and sign a file: task encrypt [IN=secret.txt] [OUT=<IN>.pqs]'
+    vars:
+      IN: '{{.IN | default "secret.txt"}}'
+      OUT: '{{.OUT | default (print .IN ".pqs")}}'
+    preconditions:
+      - sh: '[ {{shellQuote .IN}} != {{shellQuote .OUT}} ]'
+        msg: 'IN and OUT are the same file ({{.IN}})'
+    cmd: go run ./cmd/encrypt -key hybrid-public.pem -sign signing-private.pem -in {{shellQuote .IN}} -out {{shellQuote .OUT}}
+  decrypt:
+    desc: 'Decrypt a file and check its signature: task decrypt [IN=secret.txt.pqs] [OUT=<IN without .pqs>]'
+    vars:
+      IN: '{{.IN | default "secret.txt.pqs"}}'
+      OUT: '{{.OUT | default (trimSuffix ".pqs" .IN)}}'
+    preconditions:
+      - sh: '[ {{shellQuote .IN}} != {{shellQuote .OUT}} ]'
+        msg: '{{.IN}} does not end in .pqs, so say where to write the result with OUT=...'
+    cmd: go run ./cmd/decrypt -key hybrid-private.pem -verify signing-public.pem -in {{shellQuote .IN}} -out {{shellQuote .OUT}}
+  default:
+    desc: Print a greeting message
+    cmds:
+      - echo "Hello {{.GREETING}}"
+    silent: true
