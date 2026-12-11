@@ -16,6 +16,9 @@ tasks:
       - cat x.pem >> hybrid-private.pem && rm x.pem
       - openssl genpkey -algorithm ML-DSA-65 -out signing-private.pem
       - openssl pkey -in signing-private.pem -pubout -out signing-public.pem
+  build:
+    desc: Build the encrypt and decrypt binaries into ./dist
+    cmd: go build -o dist/ ./cmd/...
   encrypt:
     desc: 'Encrypt and sign a file: task encrypt [IN=secret.txt] [OUT=<IN>.pqs]'
     vars:
@@ -36,6 +39,5 @@ tasks:
     cmd: go run ./cmd/decrypt -key hybrid-private.pem -verify signing-public.pem -in {{shellQuote .IN}} -out {{shellQuote .OUT}}
   default:
     desc: Print a greeting message
-    cmds:
-      - echo "Hello {{.GREETING}}"
+    cmd: task build 
     silent: true
