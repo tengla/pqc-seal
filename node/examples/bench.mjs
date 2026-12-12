@@ -1,7 +1,7 @@
 // Times encrypt and decrypt through one of the two Node.js bindings:
 //
-//   node node/bench.mjs napi
-//   node --experimental-ffi node/bench.mjs ffi
+//   node node/examples/bench.mjs napi
+//   node --experimental-ffi node/examples/bench.mjs ffi
 //
 // Run it from the directory with the key files of `task genkeys`. Each binding
 // is run in its own process, since each one loads its own copy of the Go
@@ -14,7 +14,7 @@ if (backend !== 'napi' && backend !== 'ffi') {
   console.error('usage: node bench.mjs napi|ffi');
   process.exit(2);
 }
-const { encrypt, decrypt } = await import(backend === 'napi' ? './pqs-napi.mjs' : './pqs.mjs');
+const { encrypt, decrypt } = await import(backend === 'napi' ? '../index.mjs' : '../ffi.mjs');
 
 const key = readFileSync('hybrid-public.pem');
 const privateKey = readFileSync('hybrid-private.pem');

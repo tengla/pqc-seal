@@ -1,0 +1,36 @@
+{
+  "name": "pqs-safe",
+  "version": "0.1.0",
+  "description": "Post-quantum file encryption with optional signatures: HPKE with ML-KEM or hybrid ML-KEM-768 + X25519, and ML-DSA",
+  "keywords": [
+    "post-quantum",
+    "encryption",
+    "hpke",
+    "ml-kem",
+    "ml-dsa",
+    "x-wing"
+  ],
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    }
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "lib/",
+    "prebuilds/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "prepack": "npm run build && npm test"
+  }
+}

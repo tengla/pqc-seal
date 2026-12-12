@@ -1,11 +1,13 @@
-// Node.js bindings for pqs-safe, calling the Go implementation through the
-// built-in node:ffi module (experimental; Node.js 26 or later).
+// The same interface as index.mjs, calling the Go implementation through the
+// built-in node:ffi module (experimental; Node.js 26 or later, started with
+// --experimental-ffi) instead of the addon. It is not part of the published
+// package; it is here to compare the two, see examples/bench.mjs.
 //
 // Build the shared library first with `task build-lib`. It is looked for at
 // ../dist/libpqs.<dylib|so|dll>; set PQS_SAFE_LIB to load it from elsewhere.
 //
 //   import { readFileSync } from 'node:fs';
-//   import { encrypt, decrypt } from './node/pqs.mjs';
+//   import { encrypt, decrypt } from './node/ffi.mjs';
 //
 //   const sealed = encrypt('attack at dawn', {
 //     key: readFileSync('hybrid-public.pem'),
@@ -22,6 +24,8 @@
 
 import { Buffer } from 'node:buffer';
 import { fileURLToPath } from 'node:url';
+
+import { bytes, optionalBytes } from './lib/args.mjs';
 
 const ffi = process.getBuiltinModule('node:ffi');
 if (!ffi) {
@@ -93,21 +97,6 @@ export function decrypt(data, { key, verify } = {}) {
   if (status !== 0) throw new Error(takeString(err));
   const signed = isSigned.readInt32LE() !== 0;
   return { plaintext: takeBytes(out, outLen), signed, verified: signed && verifyPEM !== null };
-}
-
-function bytes(value, name) {
-  if (typeof value === 'string') return Buffer.from(value, 'utf8');
-  if (value instanceof Uint8Array) return value;
-  throw new TypeError(`${name} must be a Buffer, Uint8Array or string`);
-}
-
-// An empty key is refused: the library reads a zero length as "no key", which
-// would skip signing or verifying without saying so.
-function optionalBytes(value, name) {
-  if (value === undefined || value === null) return null;
-  const key = bytes(value, name);
-  if (key.length === 0) throw new TypeError(`${name} is empty`);
-  return key;
 }
 
 // takeBytes copies a result out of the library's memory and releases it.

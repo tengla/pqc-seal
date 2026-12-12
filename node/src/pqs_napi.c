@@ -1,7 +1,8 @@
 // Node-API addon for pqs-safe: the same Go implementation as libpqs, linked
-// statically and called without node:ffi. Build it with `task build-napi`,
-// which writes dist/pqs.node. Load it through pqs-napi.mjs, which checks and
-// converts arguments; the functions here take Buffers only:
+// statically and called without node:ffi. Build it with `npm run build`
+// (scripts/build.mjs), which writes prebuilds/<platform>-<arch>/pqs.node. Load
+// it through index.mjs, which checks and converts arguments; the functions
+// here take Buffers only:
 //
 //	encrypt(key, sign, data)   -> Buffer
 //	decrypt(key, verify, data) -> { plaintext: Buffer, signed: boolean }

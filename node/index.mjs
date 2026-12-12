@@ -1,12 +1,8 @@
-// Node.js bindings for pqs-safe as a Node-API addon: the same interface as
-// pqs.mjs, without the experimental node:ffi module, so it also runs on
-// Node.js versions before 26.
-//
-// Build the addon first with `task build-napi`. It is looked for at
-// ../dist/pqs.node; set PQS_SAFE_ADDON to load it from elsewhere.
+// Node.js bindings for pqs-safe: the Go implementation, linked into a
+// Node-API addon (src/pqs_napi.c).
 //
 //   import { readFileSync } from 'node:fs';
-//   import { encrypt, decrypt } from './node/pqs-napi.mjs';
+//   import { encrypt, decrypt } from 'pqs-safe';
 //
 //   const sealed = encrypt('attack at dawn', {
 //     key: readFileSync('hybrid-public.pem'),
@@ -20,16 +16,29 @@
 // Keys are PEM, as a Buffer or string, in the same format as the key files of
 // the encrypt and decrypt commands. Calls are synchronous and run on the
 // calling thread.
+//
+// The addon is looked for at prebuilds/<platform>-<arch>/pqs.node, where
+// `npm run build` puts it; set PQS_SAFE_ADDON to load it from elsewhere.
 
-import { Buffer } from 'node:buffer';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const addonPath = process.env.PQS_SAFE_ADDON ??
-  fileURLToPath(new URL('../dist/pqs.node', import.meta.url));
+import { bytes, optionalBytes } from './lib/args.mjs';
 
-// The addon is pqs_napi.c. Its functions take (key, sign or verify, data).
-const addon = createRequire(import.meta.url)(addonPath);
+// The addon's functions take (key, sign or verify, data).
+const addon = createRequire(import.meta.url)(addonPath());
+
+function addonPath() {
+  if (process.env.PQS_SAFE_ADDON) return process.env.PQS_SAFE_ADDON;
+  const target = `${process.platform}-${process.arch}`;
+  const path = fileURLToPath(new URL(`./prebuilds/${target}/pqs.node`, import.meta.url));
+  if (!existsSync(path)) {
+    throw new Error(`pqs-safe has no prebuilt addon for ${target}. ` +
+      'Build one from the source repository with `npm run build`, and point PQS_SAFE_ADDON at the pqs.node it writes.');
+  }
+  return path;
+}
 
 /**
  * Encrypts data to a recipient.
@@ -64,19 +73,4 @@ export function decrypt(data, { key, verify } = {}) {
   const verifyPEM = optionalBytes(verify, 'options.verify');
   const { plaintext, signed } = addon.decrypt(bytes(key, 'options.key'), verifyPEM, input);
   return { plaintext, signed, verified: signed && verifyPEM !== null };
-}
-
-function bytes(value, name) {
-  if (typeof value === 'string') return Buffer.from(value, 'utf8');
-  if (value instanceof Uint8Array) return value;
-  throw new TypeError(`${name} must be a Buffer, Uint8Array or string`);
-}
-
-// An empty key is refused: the library reads a zero length as "no key", which
-// would skip signing or verifying without saying so.
-function optionalBytes(value, name) {
-  if (value === undefined || value === null) return null;
-  const key = bytes(value, name);
-  if (key.length === 0) throw new TypeError(`${name} is empty`);
-  return key;
 }

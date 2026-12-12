@@ -23,13 +23,17 @@ tasks:
     desc: Build the shared library for FFI use into ./dist (libpqs and libpqs.h)
     cmd: go build -buildmode=c-shared -o dist/libpqs.{{if eq OS "darwin"}}dylib{{else if eq OS "windows"}}dll{{else}}so{{end}} ./ffi
   build-napi:
-    desc: Build the Node-API addon into ./dist (pqs.node), for the Node.js that is on PATH
-    vars:
-      NODE_INCLUDE:
-        sh: node -p "require('node:path').resolve(process.execPath, '../../include/node')"
-    cmds:
-      - go build -buildmode=c-archive -o dist/libpqs.a ./ffi
-      - cc -O2 -Wall {{if eq OS "darwin"}}-bundle -undefined dynamic_lookup{{else}}-shared -fPIC{{end}} -I{{shellQuote .NODE_INCLUDE}} -Idist -o dist/pqs.node node/pqs_napi.c dist/libpqs.a
+    desc: Build the Node-API addon of the npm package into ./node/prebuilds, for this machine
+    dir: node
+    cmd: npm run build
+  test-node:
+    desc: Test the npm package (run build-napi first)
+    dir: node
+    cmd: npm test
+  pack-node:
+    desc: Build, test and pack the npm package into ./node/pqs-safe-<version>.tgz
+    dir: node
+    cmd: npm pack
   encrypt:
     desc: 'Encrypt and sign a file: task encrypt [IN=secret.txt] [OUT=<IN>.pqs]'
     vars:

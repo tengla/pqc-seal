@@ -1,5 +1,8 @@
+// Encrypts and signs a short message, then decrypts and verifies it again.
+// Run it from the directory with the key files of `task genkeys`.
+
 import { readFileSync } from 'node:fs';
-import { encrypt, decrypt } from './pqs.mjs';
+import { encrypt, decrypt } from 'pqs-safe';
 
 const sealed = encrypt('attack at dawn', {
   key: readFileSync('hybrid-public.pem'),

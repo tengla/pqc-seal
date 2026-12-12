@@ -1,5 +1,8 @@
 *pem
 secret.txt*
 dist/
-fakturagrunnlag.xlsx
-
+*.xlsx
+node/prebuilds/
+node/*.tgz
+node_modules/
+*.pqs
