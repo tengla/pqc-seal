@@ -2,10 +2,6 @@
 
 version: '3'
 
-vars:
-  GREETING: |-
-    world!
-
 tasks:
   genkeys:
     cmds:
@@ -53,6 +49,9 @@ tasks:
         msg: '{{.IN}} does not end in .pqs, so say where to write the result with OUT=...'
     cmd: go run ./cmd/decrypt -key hybrid-private.pem -verify signing-public.pem -in {{shellQuote .IN}} -out {{shellQuote .OUT}}
   default:
-    desc: Print a greeting message
-    cmd: task build 
+    desc: Build all
+    cmds:
+      - task build
+      - task build-napi
+      - task build-lib
     silent: true
