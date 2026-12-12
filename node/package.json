@@ -10,6 +10,7 @@
     "ml-dsa",
     "x-wing"
   ],
+  "license": "MIT",
   "type": "module",
   "main": "./index.mjs",
   "types": "./index.d.ts",
@@ -23,7 +24,8 @@
     "index.mjs",
     "index.d.ts",
     "lib/",
-    "prebuilds/"
+    "prebuilds/",
+    "THIRD_PARTY_NOTICES"
   ],
   "engines": {
     "node": ">=18"

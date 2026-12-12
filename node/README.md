@@ -103,3 +103,8 @@ against (glibc or musl). Windows is not supported.
 On a platform without a prebuilt addon, importing the package throws. To use
 an addon you built yourself, set `PQS_SAFE_ADDON` to the path of its
 `pqs.node`.
+
+## License
+
+MIT, see `LICENSE`. The prebuilt addons contain the Go runtime and standard
+library, under the BSD license in `THIRD_PARTY_NOTICES`.

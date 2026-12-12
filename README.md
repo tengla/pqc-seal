@@ -185,3 +185,8 @@ with a message in `*err`. Release either with `pqs_free`. A `sign_len` or
 | `task build-lib`                       | Build the C library into `dist/`                   |
 | `task build-napi`, `task test-node`    | Build and test the npm package                     |
 | `task pack-node`                       | Pack the npm package                               |
+
+## License
+
+[MIT](LICENSE). Built binaries also contain the Go runtime and standard
+library, under [Go's BSD license](node/THIRD_PARTY_NOTICES).
