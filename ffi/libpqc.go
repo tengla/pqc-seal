@@ -1,7 +1,7 @@
-// Command libpqs exposes pqs-safe encryption and decryption through a C ABI,
+// Command libpqc exposes pqc-seal encryption and decryption through a C ABI,
 // for loading from other languages. Build it as a shared library:
 //
-//	go build -buildmode=c-shared -o dist/libpqs.dylib ./ffi
+//	go build -buildmode=c-shared -o dist/libpqc.dylib ./ffi
 //
 // which also writes the matching C header next to it.
 //
@@ -9,7 +9,7 @@
 // key files of the encrypt and decrypt commands. Each function returns 0 on
 // success and nonzero on failure. On success *out and *out_len describe the
 // result; on failure *err is a NUL-terminated message. Both are allocated
-// with malloc and must be released with pqs_free.
+// with malloc and must be released with pqc_free.
 package main
 
 /*
@@ -23,16 +23,16 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/tengla/pqs-safe/internal/pqs"
+	"github.com/tengla/pqc-seal/internal/pqc"
 )
 
 func main() {}
 
-// pqs_encrypt encrypts in to the public key in key_pem. If sign_len is not
+// pqc_encrypt encrypts in to the public key in key_pem. If sign_len is not
 // zero, the result is also signed with the ML-DSA private key in sign_pem.
 //
-//export pqs_encrypt
-func pqs_encrypt(
+//export pqc_encrypt
+func pqc_encrypt(
 	keyPEM unsafe.Pointer, keyLen C.size_t,
 	signPEM unsafe.Pointer, signLen C.size_t,
 	in unsafe.Pointer, inLen C.size_t,
@@ -40,17 +40,17 @@ func pqs_encrypt(
 ) (status C.int) {
 	defer recoverTo(errOut, &status)
 
-	pk, err := pqs.ParseEncryptionKey(view(keyPEM, keyLen))
+	pk, err := pqc.ParseEncryptionKey(view(keyPEM, keyLen))
 	if err != nil {
 		return fail(errOut, fmt.Errorf("encryption key: %w", err))
 	}
 	var signer *mldsa.PrivateKey
 	if signLen != 0 {
-		if signer, err = pqs.ParseSigningKey(view(signPEM, signLen)); err != nil {
+		if signer, err = pqc.ParseSigningKey(view(signPEM, signLen)); err != nil {
 			return fail(errOut, fmt.Errorf("signing key: %w", err))
 		}
 	}
-	ciphertext, err := pqs.Encrypt(pk, signer, view(in, inLen))
+	ciphertext, err := pqc.Encrypt(pk, signer, view(in, inLen))
 	if err != nil {
 		return fail(errOut, err)
 	}
@@ -58,13 +58,13 @@ func pqs_encrypt(
 	return 0
 }
 
-// pqs_decrypt decrypts in with the private key in key_pem. If verify_len is
+// pqc_decrypt decrypts in with the private key in key_pem. If verify_len is
 // not zero, it fails unless the input carries a valid signature by the ML-DSA
 // public key in verify_pem. *is_signed is set to 1 if the input carried a
 // signature, checked or not, and to 0 otherwise.
 //
-//export pqs_decrypt
-func pqs_decrypt(
+//export pqc_decrypt
+func pqc_decrypt(
 	keyPEM unsafe.Pointer, keyLen C.size_t,
 	verifyPEM unsafe.Pointer, verifyLen C.size_t,
 	in unsafe.Pointer, inLen C.size_t,
@@ -72,17 +72,17 @@ func pqs_decrypt(
 ) (status C.int) {
 	defer recoverTo(errOut, &status)
 
-	sk, err := pqs.ParseDecryptionKey(view(keyPEM, keyLen))
+	sk, err := pqc.ParseDecryptionKey(view(keyPEM, keyLen))
 	if err != nil {
 		return fail(errOut, fmt.Errorf("decryption key: %w", err))
 	}
 	var verifier *mldsa.PublicKey
 	if verifyLen != 0 {
-		if verifier, err = pqs.ParseVerificationKey(view(verifyPEM, verifyLen)); err != nil {
+		if verifier, err = pqc.ParseVerificationKey(view(verifyPEM, verifyLen)); err != nil {
 			return fail(errOut, fmt.Errorf("verification key: %w", err))
 		}
 	}
-	plaintext, signed, err := pqs.Decrypt(sk, verifier, view(in, inLen))
+	plaintext, signed, err := pqc.Decrypt(sk, verifier, view(in, inLen))
 	if err != nil {
 		return fail(errOut, err)
 	}
@@ -94,10 +94,10 @@ func pqs_decrypt(
 	return 0
 }
 
-// pqs_free releases a result or error message returned by this library.
+// pqc_free releases a result or error message returned by this library.
 //
-//export pqs_free
-func pqs_free(p unsafe.Pointer) {
+//export pqc_free
+func pqc_free(p unsafe.Pointer) {
 	C.free(p)
 }
 

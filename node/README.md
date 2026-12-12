@@ -1,4 +1,4 @@
-# pqs-safe
+# pqc-seal
 
 Post-quantum file encryption for Node.js, with optional signatures.
 
@@ -14,11 +14,11 @@ The package is not published to the npm registry. Pack it from a checkout of
 the repository, and install the tarball:
 
 ```sh
-cd pqs-safe/node
-npm pack                    # builds the addon, tests it, writes pqs-safe-0.1.0.tgz
+cd pqc-seal/node
+npm pack                    # builds the addon, tests it, writes pqc-seal-0.1.0.tgz
 
 cd /path/to/your/project
-npm install /path/to/pqs-safe/node/pqs-safe-0.1.0.tgz
+npm install /path/to/pqc-seal/node/pqc-seal-0.1.0.tgz
 ```
 
 Packing needs Go and a C compiler; see [Building](#building). The tarball
@@ -29,7 +29,7 @@ neither, as long as it runs on one of those platforms. Node.js 18 or later.
 
 ```js
 import { readFileSync } from 'node:fs';
-import { encrypt, decrypt } from 'pqs-safe';
+import { encrypt, decrypt } from 'pqc-seal';
 
 const sealed = encrypt('attack at dawn', {
   key: readFileSync('hybrid-public.pem'),
@@ -60,8 +60,8 @@ is not checked**, and anyone who has your public key could have made the file:
 
 Both functions are synchronous and run on the calling thread.
 
-The package is an ES module. From CommonJS, `require('pqs-safe')` works on
-Node.js 22.12 or later; on older versions use `await import('pqs-safe')`.
+The package is an ES module. From CommonJS, `require('pqc-seal')` works on
+Node.js 22.12 or later; on older versions use `await import('pqc-seal')`.
 
 ## Keys
 
@@ -95,7 +95,7 @@ The addon is built from a checkout of the repository, since the Go code lives
 outside this package. It needs Go, a C compiler and the Node.js headers.
 
 ```sh
-npm run build                  # prebuilds/<platform>-<arch>/pqs.node, for this machine
+npm run build                  # prebuilds/<platform>-<arch>/pqc.node, for this machine
 npm run build -- --arch x64    # for another CPU
 npm test
 npm pack                       # builds for this machine, tests, and writes the tarball
@@ -111,8 +111,8 @@ arm64 on every push, and keeps them as the artifacts `addon-linux-x64` and
 `addon-linux-arm64`; unpack those into `prebuilds/`.
 
 On a platform without a prebuilt addon, importing the package throws. To use
-an addon you built yourself, set `PQS_SAFE_ADDON` to the path of its
-`pqs.node`.
+an addon you built yourself, set `PQC_SEAL_ADDON` to the path of its
+`pqc.node`.
 
 ## License
 

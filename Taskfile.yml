@@ -19,8 +19,8 @@ tasks:
     desc: Run the Go tests
     cmd: go test ./...
   build-lib:
-    desc: Build the shared library for FFI use into ./dist (libpqs and libpqs.h)
-    cmd: go build -buildmode=c-shared -o dist/libpqs.{{if eq OS "darwin"}}dylib{{else if eq OS "windows"}}dll{{else}}so{{end}} ./ffi
+    desc: Build the shared library for FFI use into ./dist (libpqc and libpqc.h)
+    cmd: go build -buildmode=c-shared -o dist/libpqc.{{if eq OS "darwin"}}dylib{{else if eq OS "windows"}}dll{{else}}so{{end}} ./ffi
   build-napi:
     desc: Build the Node-API addon of the npm package into ./node/prebuilds, for this machine
     dir: node
@@ -30,26 +30,26 @@ tasks:
     dir: node
     cmd: npm test
   pack-node:
-    desc: Build, test and pack the npm package into ./node/pqs-safe-<version>.tgz
+    desc: Build, test and pack the npm package into ./node/pqc-seal-<version>.tgz
     dir: node
     cmd: npm pack
   encrypt:
-    desc: 'Encrypt and sign a file: task encrypt [IN=secret.txt] [OUT=<IN>.pqs]'
+    desc: 'Encrypt and sign a file: task encrypt [IN=secret.txt] [OUT=<IN>.pqc]'
     vars:
       IN: '{{.IN | default "secret.txt"}}'
-      OUT: '{{.OUT | default (print .IN ".pqs")}}'
+      OUT: '{{.OUT | default (print .IN ".pqc")}}'
     preconditions:
       - sh: '[ {{shellQuote .IN}} != {{shellQuote .OUT}} ]'
         msg: 'IN and OUT are the same file ({{.IN}})'
     cmd: go run ./cmd/encrypt -key hybrid-public.pem -sign signing-private.pem -in {{shellQuote .IN}} -out {{shellQuote .OUT}}
   decrypt:
-    desc: 'Decrypt a file and check its signature: task decrypt [IN=secret.txt.pqs] [OUT=<IN without .pqs>]'
+    desc: 'Decrypt a file and check its signature: task decrypt [IN=secret.txt.pqc] [OUT=<IN without .pqc>]'
     vars:
-      IN: '{{.IN | default "secret.txt.pqs"}}'
-      OUT: '{{.OUT | default (trimSuffix ".pqs" .IN)}}'
+      IN: '{{.IN | default "secret.txt.pqc"}}'
+      OUT: '{{.OUT | default (trimSuffix ".pqc" .IN)}}'
     preconditions:
       - sh: '[ {{shellQuote .IN}} != {{shellQuote .OUT}} ]'
-        msg: '{{.IN}} does not end in .pqs, so say where to write the result with OUT=...'
+        msg: '{{.IN}} does not end in .pqc, so say where to write the result with OUT=...'
     cmd: go run ./cmd/decrypt -key hybrid-private.pem -verify signing-public.pem -in {{shellQuote .IN}} -out {{shellQuote .OUT}}
   default:
     desc: Build all

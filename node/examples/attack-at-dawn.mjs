@@ -2,7 +2,7 @@
 // Run it from the directory with the key files of `task genkeys`.
 
 import { readFileSync } from 'node:fs';
-import { encrypt, decrypt } from 'pqs-safe';
+import { encrypt, decrypt } from 'pqc-seal';
 
 const sealed = encrypt('attack at dawn', {
   key: readFileSync('hybrid-public.pem'),

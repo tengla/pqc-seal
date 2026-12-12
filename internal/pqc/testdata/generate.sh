@@ -27,7 +27,7 @@ openssl pkey -in signing-private.pem -pubout -out signing-public.pem
 
 # Files encrypted to those keys; the last one is also signed.
 encrypt() { go run ../../../cmd/encrypt "$@"; }
-printf 'attack at dawn\n' | encrypt -key mlkem768-public.pem > mlkem768.pqs
-printf 'attack at dawn\n' | encrypt -key mlkem1024-public.pem > mlkem1024.pqs
-printf 'attack at dawn\n' | encrypt -key hybrid-public.pem > hybrid.pqs
-printf 'attack at dawn\n' | encrypt -key hybrid-public.pem -sign signing-private.pem > hybrid-signed.pqs
+printf 'attack at dawn\n' | encrypt -key mlkem768-public.pem > mlkem768.pqc
+printf 'attack at dawn\n' | encrypt -key mlkem1024-public.pem > mlkem1024.pqc
+printf 'attack at dawn\n' | encrypt -key hybrid-public.pem > hybrid.pqc
+printf 'attack at dawn\n' | encrypt -key hybrid-public.pem -sign signing-private.pem > hybrid-signed.pqc

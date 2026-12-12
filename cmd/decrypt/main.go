@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tengla/pqs-safe/internal/pqs"
+	"github.com/tengla/pqc-seal/internal/pqc"
 )
 
 func main() {
@@ -32,28 +32,28 @@ func main() {
 }
 
 func run(keyPath, verifyPath, inPath, outPath string) error {
-	sk, err := pqs.LoadDecryptionKey(keyPath)
+	sk, err := pqc.LoadDecryptionKey(keyPath)
 	if err != nil {
 		return err
 	}
 	var verifier *mldsa.PublicKey
 	if verifyPath != "" {
-		if verifier, err = pqs.LoadVerificationKey(verifyPath); err != nil {
+		if verifier, err = pqc.LoadVerificationKey(verifyPath); err != nil {
 			return err
 		}
 	}
-	ciphertext, err := pqs.ReadInput(inPath)
+	ciphertext, err := pqc.ReadInput(inPath)
 	if err != nil {
 		return err
 	}
 	// Nothing is written unless the whole file authenticates and, with
 	// -verify, the signature checks out.
-	plaintext, signed, err := pqs.Decrypt(sk, verifier, ciphertext)
+	plaintext, signed, err := pqc.Decrypt(sk, verifier, ciphertext)
 	if err != nil {
 		return err
 	}
 	if signed && verifier == nil {
 		fmt.Fprintln(os.Stderr, "decrypt: warning: the file is signed, but the signature was not checked; pass -verify with the sender's public key")
 	}
-	return pqs.WriteOutput(outPath, plaintext, 0o600)
+	return pqc.WriteOutput(outPath, plaintext, 0o600)
 }

@@ -1,4 +1,4 @@
-// Package pqs implements the pqs-safe file format: HPKE (RFC 9180) in base
+// Package pqc implements the pqc-seal file format: HPKE (RFC 9180) in base
 // mode with HKDF-SHA256 and AES-256-GCM, optionally carrying an ML-DSA
 // signature by the sender. The KEM is ML-KEM-768 or ML-KEM-1024, or the hybrid
 // MLKEM768-X25519 (X-Wing), depending on the recipient's key.
@@ -10,14 +10,14 @@
 // The six header bytes are also the HPKE info string, so they are
 // authenticated along with the contents. The magic says what was encrypted:
 //
-//	"PQS1"  the plaintext
-//	"PQS2"  signature length (2 bytes, big endian) | ML-DSA signature | plaintext
+//	"PQC1"  the plaintext
+//	"PQC2"  signature length (2 bytes, big endian) | ML-DSA signature | plaintext
 //
 // The signature covers header | recipient's public key | plaintext. Signing
 // before encrypting hides who the sender is from everyone but the recipient,
 // and covering the recipient's key stops the recipient from re-encrypting the
 // signed message to someone else and passing it off as addressed to them.
-package pqs
+package pqc
 
 import (
 	"bytes"
@@ -30,12 +30,12 @@ import (
 )
 
 const (
-	magicPlain  = "PQS1"
-	magicSigned = "PQS2"
+	magicPlain  = "PQC1"
+	magicSigned = "PQC2"
 	magicLen    = 4
 )
 
-var sigOptions = &mldsa.Options{Context: "pqs-safe"}
+var sigOptions = &mldsa.Options{Context: "pqc-seal"}
 
 func header(magic string, kem hpke.KEM) []byte {
 	return binary.BigEndian.AppendUint16([]byte(magic), kem.ID())
@@ -90,11 +90,11 @@ func Encrypt(pk hpke.PublicKey, signer *mldsa.PrivateKey, plaintext []byte) ([]b
 // reports whether there was one.
 func Decrypt(sk hpke.PrivateKey, verifier *mldsa.PublicKey, data []byte) (plaintext []byte, signed bool, err error) {
 	if len(data) < magicLen+2 {
-		return nil, false, errors.New("input is not a pqs-safe encrypted file")
+		return nil, false, errors.New("input is not a pqc-seal encrypted file")
 	}
 	magic := string(data[:magicLen])
 	if magic != magicPlain && magic != magicSigned {
-		return nil, false, errors.New("input is not a pqs-safe encrypted file")
+		return nil, false, errors.New("input is not a pqc-seal encrypted file")
 	}
 	signed = magic == magicSigned
 	h := header(magic, sk.KEM())

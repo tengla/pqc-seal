@@ -14,9 +14,9 @@ The other tests generate their own keys.
 | `mlkem1024-*.pem`                    | An ML-KEM-1024 key pair                                 |
 | `hybrid-*.pem`                       | An ML-KEM-768 key followed by an X25519 key             |
 | `signing-*.pem`                      | An ML-DSA-65 key pair                                   |
-| `mlkem768.pqs`, `mlkem1024.pqs`, `hybrid.pqs` | `attack at dawn\n`, encrypted to each key      |
-| `hybrid-signed.pqs`                  | The same, signed with the signing key                   |
+| `mlkem768.pqc`, `mlkem1024.pqc`, `hybrid.pqc` | `attack at dawn\n`, encrypted to each key      |
+| `hybrid-signed.pqc`                  | The same, signed with the signing key                   |
 
 `generate.sh` makes all of them anew, with OpenSSL 3.5 or later and the
-`encrypt` command. The `.pqs` files were made by this project's own code, so
+`encrypt` command. The `.pqc` files were made by this project's own code, so
 they show that the format has not changed, not that it is right.

@@ -1,4 +1,4 @@
-package pqs
+package pqc
 
 import (
 	"bytes"
@@ -449,11 +449,11 @@ func TestVectors(t *testing.T) {
 		file, key string
 		signed    bool
 	}{
-		{"mlkem768.pqs", "mlkem768-private.pem", false},
-		{"mlkem768.pqs", "mlkem768-private-seed-only.pem", false},
-		{"mlkem1024.pqs", "mlkem1024-private.pem", false},
-		{"hybrid.pqs", "hybrid-private.pem", false},
-		{"hybrid-signed.pqs", "hybrid-private.pem", true},
+		{"mlkem768.pqc", "mlkem768-private.pem", false},
+		{"mlkem768.pqc", "mlkem768-private-seed-only.pem", false},
+		{"mlkem1024.pqc", "mlkem1024-private.pem", false},
+		{"hybrid.pqc", "hybrid-private.pem", false},
+		{"hybrid-signed.pqc", "hybrid-private.pem", true},
 	} {
 		t.Run(tt.file+" with "+tt.key, func(t *testing.T) {
 			sk, err := ParseDecryptionKey(testdata(t, tt.key))

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { test } from 'node:test';
 
-import { decrypt, encrypt } from 'pqs-safe';
+import { decrypt, encrypt } from 'pqc-seal';
 
 function keyPair(algorithm) {
   return generateKeyPairSync(algorithm, {

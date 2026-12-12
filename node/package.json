@@ -1,5 +1,5 @@
 {
-  "name": "pqs-safe",
+  "name": "pqc-seal",
   "version": "0.1.0",
   "description": "Post-quantum file encryption with optional signatures: HPKE with ML-KEM or hybrid ML-KEM-768 + X25519, and ML-DSA",
   "keywords": [

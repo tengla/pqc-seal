@@ -1,4 +1,4 @@
-package pqs
+package pqc
 
 import (
 	"io"

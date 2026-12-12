@@ -1,4 +1,4 @@
-package pqs
+package pqc
 
 import (
 	"bytes"
@@ -186,9 +186,9 @@ func TestDecryptWrongKey(t *testing.T) {
 
 func TestDecryptNotAFile(t *testing.T) {
 	sk := newKey(t, hpke.MLKEM768())
-	for _, data := range [][]byte{nil, {}, []byte("PQS1"), []byte("PQS1\x00"), []byte("PQS3\x00\x41 and so on"), []byte("hello, world")} {
+	for _, data := range [][]byte{nil, {}, []byte("PQC1"), []byte("PQC1\x00"), []byte("PQC3\x00\x41 and so on"), []byte("hello, world")} {
 		got, _, err := Decrypt(sk, nil, data)
-		wantError(t, got, err, "not a pqs-safe encrypted file")
+		wantError(t, got, err, "not a pqc-seal encrypted file")
 	}
 }
 
@@ -290,7 +290,7 @@ func TestSignatureIsBoundToRecipient(t *testing.T) {
 }
 
 // The signature covers header, recipient's key and plaintext, under the
-// context string "pqs-safe". Leaving any of them out must not verify.
+// context string "pqc-seal". Leaving any of them out must not verify.
 func TestSignatureCoverage(t *testing.T) {
 	sk, signer := newKey(t, hpke.MLKEM768()), newSigner(t, mldsa.MLDSA65())
 	pk := sk.PublicKey()

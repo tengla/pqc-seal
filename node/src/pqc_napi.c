@@ -1,6 +1,6 @@
-// Node-API addon for pqs-safe: the same Go implementation as libpqs, linked
+// Node-API addon for pqc-seal: the same Go implementation as libpqc, linked
 // statically and called without node:ffi. Build it with `npm run build`
-// (scripts/build.mjs), which writes prebuilds/<platform>-<arch>/pqs.node. Load
+// (scripts/build.mjs), which writes prebuilds/<platform>-<arch>/pqc.node. Load
 // it through index.mjs, which checks and converts arguments; the functions
 // here take Buffers only:
 //
@@ -15,7 +15,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "libpqs.h"
+#include "libpqc.h"
 
 typedef struct {
 	void *data;
@@ -57,14 +57,14 @@ static bool get_args(napi_env env, napi_callback_info info, bytes *key, bytes *o
 static napi_value take_bytes(napi_env env, void *data, size_t len) {
 	napi_value result;
 	napi_status status = napi_create_buffer_copy(env, len, data, NULL, &result);
-	pqs_free(data);
+	pqc_free(data);
 	return status == napi_ok ? result : NULL;
 }
 
 // throw_message throws an error message of the library and releases it.
 static napi_value throw_message(napi_env env, char *message) {
 	napi_throw_error(env, NULL, message);
-	pqs_free(message);
+	pqc_free(message);
 	return NULL;
 }
 
@@ -75,7 +75,7 @@ static napi_value encrypt(napi_env env, napi_callback_info info) {
 	void *out = NULL;
 	size_t out_len = 0;
 	char *err = NULL;
-	if (pqs_encrypt(key.data, key.len, sign.data, sign.len, data.data, data.len, &out, &out_len, &err) != 0) {
+	if (pqc_encrypt(key.data, key.len, sign.data, sign.len, data.data, data.len, &out, &out_len, &err) != 0) {
 		return throw_message(env, err);
 	}
 	return take_bytes(env, out, out_len);
@@ -89,7 +89,7 @@ static napi_value decrypt(napi_env env, napi_callback_info info) {
 	size_t out_len = 0;
 	int is_signed = 0;
 	char *err = NULL;
-	if (pqs_decrypt(key.data, key.len, verify.data, verify.len, data.data, data.len, &out, &out_len, &is_signed, &err) != 0) {
+	if (pqc_decrypt(key.data, key.len, verify.data, verify.len, data.data, data.len, &out, &out_len, &is_signed, &err) != 0) {
 		return throw_message(env, err);
 	}
 

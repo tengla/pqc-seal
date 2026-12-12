@@ -1,3 +1,3 @@
-module github.com/tengla/pqs-safe
+module github.com/tengla/pqc-seal
 
 go 1.27.5

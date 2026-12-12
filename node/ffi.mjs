@@ -4,7 +4,7 @@
 // package; it is here to compare the two, see examples/bench.mjs.
 //
 // Build the shared library first with `task build-lib`. It is looked for at
-// ../dist/libpqs.<dylib|so|dll>; set PQS_SAFE_LIB to load it from elsewhere.
+// ../dist/libpqc.<dylib|so|dll>; set PQC_SEAL_LIB to load it from elsewhere.
 //
 //   import { readFileSync } from 'node:fs';
 //   import { encrypt, decrypt } from './node/ffi.mjs';
@@ -29,24 +29,24 @@ import { bytes, optionalBytes } from './lib/args.mjs';
 
 const ffi = process.getBuiltinModule('node:ffi');
 if (!ffi) {
-  throw new Error(`pqs-safe needs the built-in node:ffi module (Node.js 26 or later); this is Node.js ${process.version}`);
+  throw new Error(`pqc-seal needs the built-in node:ffi module (Node.js 26 or later); this is Node.js ${process.version}`);
 }
 
-const libraryPath = process.env.PQS_SAFE_LIB ??
-  fileURLToPath(new URL(`../dist/libpqs.${ffi.suffix}`, import.meta.url));
+const libraryPath = process.env.PQC_SEAL_LIB ??
+  fileURLToPath(new URL(`../dist/libpqc.${ffi.suffix}`, import.meta.url));
 
-// The C declarations are in libpqs.h, generated next to the library.
+// The C declarations are in libpqc.h, generated next to the library.
 // size_t is passed as uint64, and each out-parameter as an 8-byte buffer.
 const { functions: lib } = ffi.dlopen(libraryPath, {
-  pqs_encrypt: {
+  pqc_encrypt: {
     arguments: ['buffer', 'uint64', 'buffer', 'uint64', 'buffer', 'uint64', 'buffer', 'buffer', 'buffer'],
     return: 'int32',
   },
-  pqs_decrypt: {
+  pqc_decrypt: {
     arguments: ['buffer', 'uint64', 'buffer', 'uint64', 'buffer', 'uint64', 'buffer', 'buffer', 'buffer', 'buffer'],
     return: 'int32',
   },
-  pqs_free: { arguments: ['pointer'], return: 'void' },
+  pqc_free: { arguments: ['pointer'], return: 'void' },
 });
 
 /**
@@ -65,7 +65,7 @@ export function encrypt(data, { key, sign } = {}) {
   const signPEM = optionalBytes(sign, 'options.sign');
   const out = Buffer.alloc(8), outLen = Buffer.alloc(8), err = Buffer.alloc(8);
 
-  const status = lib.pqs_encrypt(
+  const status = lib.pqc_encrypt(
     keyPEM, keyPEM.length, signPEM, signPEM?.length ?? 0, input, input.length,
     out, outLen, err);
   if (status !== 0) throw new Error(takeString(err));
@@ -91,7 +91,7 @@ export function decrypt(data, { key, verify } = {}) {
   const verifyPEM = optionalBytes(verify, 'options.verify');
   const out = Buffer.alloc(8), outLen = Buffer.alloc(8), isSigned = Buffer.alloc(4), err = Buffer.alloc(8);
 
-  const status = lib.pqs_decrypt(
+  const status = lib.pqc_decrypt(
     keyPEM, keyPEM.length, verifyPEM, verifyPEM?.length ?? 0, input, input.length,
     out, outLen, isSigned, err);
   if (status !== 0) throw new Error(takeString(err));
@@ -106,7 +106,7 @@ function takeBytes(pointerSlot, lengthSlot) {
   try {
     return length === 0 ? Buffer.alloc(0) : Buffer.from(ffi.toBuffer(pointer, length));
   } finally {
-    lib.pqs_free(pointer);
+    lib.pqc_free(pointer);
   }
 }
 
@@ -116,6 +116,6 @@ function takeString(pointerSlot) {
   try {
     return ffi.toString(pointer);
   } finally {
-    lib.pqs_free(pointer);
+    lib.pqc_free(pointer);
   }
 }

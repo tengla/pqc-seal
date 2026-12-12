@@ -1,4 +1,4 @@
-# pqs-safe
+# pqc-seal
 
 Post-quantum file encryption, with optional signatures.
 
@@ -55,8 +55,8 @@ openssl pkey -in signing-private.pem -pubout -out signing-public.pem
 Encrypt and sign a file, then decrypt it and check the signature:
 
 ```sh
-dist/encrypt -key hybrid-public.pem -sign signing-private.pem -in secret.txt -out secret.txt.pqs
-dist/decrypt -key hybrid-private.pem -verify signing-public.pem -in secret.txt.pqs -out secret.txt
+dist/encrypt -key hybrid-public.pem -sign signing-private.pem -in secret.txt -out secret.txt.pqc
+dist/decrypt -key hybrid-private.pem -verify signing-public.pem -in secret.txt.pqc -out secret.txt
 ```
 
 ## Commands
@@ -69,15 +69,15 @@ decrypt -key kem-private.pem [-verify my-public.pem] [-in FILE] [-out FILE]
 Without `-in` and `-out` they read standard input and write standard output:
 
 ```sh
-tar cz documents | encrypt -key kem-public.pem > documents.tgz.pqs
-decrypt -key kem-private.pem < documents.tgz.pqs | tar xz
+tar cz documents | encrypt -key kem-public.pem > documents.tgz.pqc
+decrypt -key kem-private.pem < documents.tgz.pqc | tar xz
 ```
 
 `decrypt` writes nothing unless the whole file authenticates and, with
 `-verify`, the signature checks out. The decrypted file is created readable
 by its owner only. The whole file is held in memory.
 
-`completions/_pqs_safe` is a zsh completion for both commands; the file says
+`completions/_pqc_seal` is a zsh completion for both commands; the file says
 how to load it.
 
 ## Keys
@@ -124,7 +124,7 @@ review and use. Since v1.3.0 it has post-quantum recipients built the same way
 as the hybrid mode here, HPKE with ML-KEM-768 and X25519, and since v1.4.0
 they are its default.
 
-What pqs-safe has that age does not:
+What pqc-seal has that age does not:
 
 - **Signatures.** age does not say who made a file. Here the sender can sign
   it with ML-DSA, and the signature is tied to the recipient; see
@@ -133,10 +133,10 @@ What pqs-safe has that age does not:
   post-quantum recipients are hybrid.
 - **OpenSSL key files.** Keys are standard PEM, which OpenSSL and Node.js
   write, where age has a key format of its own.
-- **Little code.** The implementation, `internal/pqs`, is under 500 lines of
+- **Little code.** The implementation, `internal/pqc`, is under 500 lines of
   Go with no dependencies outside the standard library.
 
-What age has that pqs-safe does not:
+What age has that pqc-seal does not:
 
 - **Several recipients** for one file. Here a file is encrypted to one key.
 - **Files of any size.** age encrypts as a stream; here the whole file is held
@@ -162,11 +162,11 @@ encrypted:
 
 | Magic  | Encrypted contents                                                    |
 | ------ | --------------------------------------------------------------------- |
-| `PQS1` | The plaintext                                                         |
-| `PQS2` | Signature length (2 bytes, big endian), ML-DSA signature, plaintext   |
+| `PQC1` | The plaintext                                                         |
+| `PQC2` | Signature length (2 bytes, big endian), ML-DSA signature, plaintext   |
 
 The signature is over header, recipient's public key and plaintext, with the
-ML-DSA context string `pqs-safe`.
+ML-DSA context string `pqc-seal`.
 
 An encrypted file is 1142 bytes larger than the plaintext with a hybrid key
 (1110 with ML-KEM-768, 1590 with ML-KEM-1024), and an ML-DSA-65 signature
@@ -176,7 +176,7 @@ adds 3311 more.
 
 ```js
 import { readFileSync } from 'node:fs';
-import { encrypt, decrypt } from 'pqs-safe';
+import { encrypt, decrypt } from 'pqc-seal';
 
 const sealed = encrypt('attack at dawn', {
   key: readFileSync('hybrid-public.pem'),
@@ -199,26 +199,26 @@ from this repository.
 languages. Keys are passed as PEM contents instead of file paths.
 
 ```sh
-go build -buildmode=c-shared -o dist/libpqs.so ./ffi     # also writes dist/libpqs.h
+go build -buildmode=c-shared -o dist/libpqc.so ./ffi     # also writes dist/libpqc.h
 ```
 
 ```c
-int  pqs_encrypt(void *key_pem, size_t key_len, void *sign_pem, size_t sign_len,
+int  pqc_encrypt(void *key_pem, size_t key_len, void *sign_pem, size_t sign_len,
                  void *in, size_t in_len, void **out, size_t *out_len, char **err);
-int  pqs_decrypt(void *key_pem, size_t key_len, void *verify_pem, size_t verify_len,
+int  pqc_decrypt(void *key_pem, size_t key_len, void *verify_pem, size_t verify_len,
                  void *in, size_t in_len, void **out, size_t *out_len, int *is_signed, char **err);
-void pqs_free(void *p);
+void pqc_free(void *p);
 ```
 
 Both return 0 on success, with the result in `*out`, and nonzero on failure,
-with a message in `*err`. Release either with `pqs_free`. A `sign_len` or
+with a message in `*err`. Release either with `pqc_free`. A `sign_len` or
 `verify_len` of zero means no signing or no signature check.
 
 ## Repository
 
 | Path            | What                                                          |
 | --------------- | ------------------------------------------------------------- |
-| `internal/pqs/` | The implementation: file format, key parsing                  |
+| `internal/pqc/` | The implementation: file format, key parsing                  |
 | `cmd/`          | The `encrypt` and `decrypt` commands, and a benchmark program |
 | `ffi/`          | The C interface                                               |
 | `node/`         | The Node.js package                                           |

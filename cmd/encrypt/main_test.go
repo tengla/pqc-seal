@@ -6,18 +6,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tengla/pqs-safe/internal/pqs"
+	"github.com/tengla/pqc-seal/internal/pqc"
 )
 
 // Keys written by OpenSSL; see the README.md there.
-const testdata = "../../internal/pqs/testdata/"
+const testdata = "../../internal/pqc/testdata/"
 
 func TestEncrypt(t *testing.T) {
-	sk, err := pqs.LoadDecryptionKey(testdata + "hybrid-private.pem")
+	sk, err := pqc.LoadDecryptionKey(testdata + "hybrid-private.pem")
 	if err != nil {
 		t.Fatal(err)
 	}
-	verifier, err := pqs.LoadVerificationKey(testdata + "signing-public.pem")
+	verifier, err := pqc.LoadVerificationKey(testdata + "signing-public.pem")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestEncrypt(t *testing.T) {
 		{"signed", testdata + "signing-private.pem"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			out := filepath.Join(dir, tt.name+".pqs")
+			out := filepath.Join(dir, tt.name+".pqc")
 			if err := run(testdata+"hybrid-public.pem", tt.sign, in, out); err != nil {
 				t.Fatal(err)
 			}
@@ -47,11 +47,11 @@ func TestEncrypt(t *testing.T) {
 			signed := tt.sign != ""
 			if signed {
 				// Fails unless the signature is there and valid.
-				if _, _, err := pqs.Decrypt(sk, verifier, data); err != nil {
+				if _, _, err := pqc.Decrypt(sk, verifier, data); err != nil {
 					t.Fatal(err)
 				}
 			}
-			got, gotSigned, err := pqs.Decrypt(sk, nil, data)
+			got, gotSigned, err := pqc.Decrypt(sk, nil, data)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -84,7 +84,7 @@ func TestEncryptErrors(t *testing.T) {
 		{"missing input", testdata + "hybrid-public.pem", "", filepath.Join(dir, "none.txt"), "no such file"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			out := filepath.Join(dir, "out.pqs")
+			out := filepath.Join(dir, "out.pqc")
 			err := run(tt.key, tt.sign, tt.in, out)
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Errorf("error %v, want one containing %q", err, tt.want)

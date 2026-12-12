@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tengla/pqs-safe/internal/pqs"
+	"github.com/tengla/pqc-seal/internal/pqc"
 )
 
 func main() {
@@ -36,25 +36,25 @@ func run(keyPath, signPath, inPath, outPath string) error {
 	if outPath == "-" && isTerminal(os.Stdout) {
 		return errors.New("refusing to write binary output to the terminal; use -out FILE or redirect stdout")
 	}
-	pk, err := pqs.LoadEncryptionKey(keyPath)
+	pk, err := pqc.LoadEncryptionKey(keyPath)
 	if err != nil {
 		return err
 	}
 	var signer *mldsa.PrivateKey
 	if signPath != "" {
-		if signer, err = pqs.LoadSigningKey(signPath); err != nil {
+		if signer, err = pqc.LoadSigningKey(signPath); err != nil {
 			return err
 		}
 	}
-	plaintext, err := pqs.ReadInput(inPath)
+	plaintext, err := pqc.ReadInput(inPath)
 	if err != nil {
 		return err
 	}
-	ciphertext, err := pqs.Encrypt(pk, signer, plaintext)
+	ciphertext, err := pqc.Encrypt(pk, signer, plaintext)
 	if err != nil {
 		return err
 	}
-	return pqs.WriteOutput(outPath, ciphertext, 0o644)
+	return pqc.WriteOutput(outPath, ciphertext, 0o644)
 }
 
 func isTerminal(f *os.File) bool {

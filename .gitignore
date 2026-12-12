@@ -5,7 +5,7 @@ dist/
 node/prebuilds/
 node/*.tgz
 node_modules/
-*.pqs
+*.pqc
 # Test keys and files, which are public on purpose
-!internal/pqs/testdata/*.pem
-!internal/pqs/testdata/*.pqs
+!internal/pqc/testdata/*.pem
+!internal/pqc/testdata/*.pqc

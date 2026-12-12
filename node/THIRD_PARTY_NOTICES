@@ -1,4 +1,4 @@
-The prebuilt addons in this package (prebuilds/*/pqs.node) contain the Go
+The prebuilt addons in this package (prebuilds/*/pqc.node) contain the Go
 runtime and standard library, which are distributed under this license:
 
 Copyright 2009 The Go Authors.

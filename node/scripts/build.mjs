@@ -1,4 +1,4 @@
-// Builds the Node-API addon into prebuilds/<platform>-<arch>/pqs.node:
+// Builds the Node-API addon into prebuilds/<platform>-<arch>/pqc.node:
 //
 //   node scripts/build.mjs [--arch arm64|x64]
 //
@@ -41,17 +41,17 @@ switch (process.platform) {
 }
 
 // Where the official builds of Node.js keep their headers.
-const nodeInclude = process.env.PQS_SAFE_NODE_INCLUDE ?? resolve(process.execPath, '../../include/node');
+const nodeInclude = process.env.PQC_SEAL_NODE_INCLUDE ?? resolve(process.execPath, '../../include/node');
 if (!existsSync(join(nodeInclude, 'node_api.h'))) {
-  fail(`node_api.h not found in ${nodeInclude}; set PQS_SAFE_NODE_INCLUDE to the directory that has it`);
+  fail(`node_api.h not found in ${nodeInclude}; set PQC_SEAL_NODE_INCLUDE to the directory that has it`);
 }
 
 const outDir = join(packageDir, 'prebuilds', `${process.platform}-${arch}`);
-const out = join(outDir, 'pqs.node');
-const workDir = mkdtempSync(join(tmpdir(), 'pqs-safe-build-'));
+const out = join(outDir, 'pqc.node');
+const workDir = mkdtempSync(join(tmpdir(), 'pqc-seal-build-'));
 try {
-  // The Go code as a static library, with its C header libpqs.h next to it.
-  const archive = join(workDir, 'libpqs.a');
+  // The Go code as a static library, with its C header libpqc.h next to it.
+  const archive = join(workDir, 'libpqc.a');
   run('go', ['build', '-buildmode=c-archive', '-trimpath', '-o', archive, './ffi'], {
     cwd: repoDir,
     env: { ...process.env, CGO_ENABLED: '1', GOARCH: goarch },
@@ -60,7 +60,7 @@ try {
   mkdirSync(outDir, { recursive: true });
   run(process.env.CC ?? 'cc', [
     '-O2', '-Wall', ...ccFlags, `-I${nodeInclude}`, `-I${workDir}`,
-    '-o', out, join(packageDir, 'src', 'pqs_napi.c'), archive,
+    '-o', out, join(packageDir, 'src', 'pqc_napi.c'), archive,
     ...(process.platform === 'linux' ? ['-lpthread'] : []),
   ]);
 } finally {

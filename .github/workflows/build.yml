@@ -1,8 +1,8 @@
 # Builds the commands and the Node-API addon for Linux on amd64 and arm64,
 # tests the addon, and keeps both as artifacts of the run:
 #
-#   commands-linux-<amd64|arm64>   pqs-safe-linux-<arch>.tar.gz, with encrypt and decrypt
-#   addon-linux-<x64|arm64>        linux-<arch>/pqs.node, to unpack into node/prebuilds/
+#   commands-linux-<amd64|arm64>   pqc-seal-linux-<arch>.tar.gz, with encrypt and decrypt
+#   addon-linux-<x64|arm64>        linux-<arch>/pqc.node, to unpack into node/prebuilds/
 #
 # Each architecture is built on a runner of its own kind, not cross-compiled,
 # so that the addon can be loaded and tested. Ubuntu 22.04 is used for its
@@ -55,7 +55,7 @@ jobs:
           CGO_ENABLED: 0 # statically linked, so they run on any Linux
         run: |
           go build -trimpath -o dist/ ./cmd/encrypt ./cmd/decrypt
-          tar czf pqs-safe-linux-${{ matrix.goarch }}.tar.gz -C dist encrypt decrypt
+          tar czf pqc-seal-linux-${{ matrix.goarch }}.tar.gz -C dist encrypt decrypt
 
       - name: Build the addon
         working-directory: node
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: commands-linux-${{ matrix.goarch }}
-          path: pqs-safe-linux-${{ matrix.goarch }}.tar.gz
+          path: pqc-seal-linux-${{ matrix.goarch }}.tar.gz
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7

@@ -1,8 +1,8 @@
-// Node.js bindings for pqs-safe: the Go implementation, linked into a
-// Node-API addon (src/pqs_napi.c).
+// Node.js bindings for pqc-seal: the Go implementation, linked into a
+// Node-API addon (src/pqc_napi.c).
 //
 //   import { readFileSync } from 'node:fs';
-//   import { encrypt, decrypt } from 'pqs-safe';
+//   import { encrypt, decrypt } from 'pqc-seal';
 //
 //   const sealed = encrypt('attack at dawn', {
 //     key: readFileSync('hybrid-public.pem'),
@@ -17,8 +17,8 @@
 // the encrypt and decrypt commands. Calls are synchronous and run on the
 // calling thread.
 //
-// The addon is looked for at prebuilds/<platform>-<arch>/pqs.node, where
-// `npm run build` puts it; set PQS_SAFE_ADDON to load it from elsewhere.
+// The addon is looked for at prebuilds/<platform>-<arch>/pqc.node, where
+// `npm run build` puts it; set PQC_SEAL_ADDON to load it from elsewhere.
 
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -30,12 +30,12 @@ import { bytes, optionalBytes } from './lib/args.mjs';
 const addon = createRequire(import.meta.url)(addonPath());
 
 function addonPath() {
-  if (process.env.PQS_SAFE_ADDON) return process.env.PQS_SAFE_ADDON;
+  if (process.env.PQC_SEAL_ADDON) return process.env.PQC_SEAL_ADDON;
   const target = `${process.platform}-${process.arch}`;
-  const path = fileURLToPath(new URL(`./prebuilds/${target}/pqs.node`, import.meta.url));
+  const path = fileURLToPath(new URL(`./prebuilds/${target}/pqc.node`, import.meta.url));
   if (!existsSync(path)) {
-    throw new Error(`pqs-safe has no prebuilt addon for ${target}. ` +
-      'Build one from the source repository with `npm run build`, and point PQS_SAFE_ADDON at the pqs.node it writes.');
+    throw new Error(`pqc-seal has no prebuilt addon for ${target}. ` +
+      'Build one from the source repository with `npm run build`, and point PQC_SEAL_ADDON at the pqc.node it writes.');
   }
   return path;
 }

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tengla/pqs-safe/internal/pqs"
+	"github.com/tengla/pqc-seal/internal/pqc"
 )
 
 func main() {
@@ -18,28 +18,28 @@ func main() {
 }
 
 func run() error {
-	key, err := parse("hybrid-public.pem", pqs.ParseEncryptionKey)
+	key, err := parse("hybrid-public.pem", pqc.ParseEncryptionKey)
 	if err != nil {
 		return err
 	}
-	sign, err := parse("signing-private.pem", pqs.ParseSigningKey)
+	sign, err := parse("signing-private.pem", pqc.ParseSigningKey)
 	if err != nil {
 		return err
 	}
-	sealed, err := pqs.Encrypt(key, sign, []byte("attack at dawn"))
+	sealed, err := pqc.Encrypt(key, sign, []byte("attack at dawn"))
 	if err != nil {
 		return err
 	}
 
-	priv, err := parse("hybrid-private.pem", pqs.ParseDecryptionKey)
+	priv, err := parse("hybrid-private.pem", pqc.ParseDecryptionKey)
 	if err != nil {
 		return err
 	}
-	verify, err := parse("signing-public.pem", pqs.ParseVerificationKey)
+	verify, err := parse("signing-public.pem", pqc.ParseVerificationKey)
 	if err != nil {
 		return err
 	}
-	plaintext, signed, err := pqs.Decrypt(priv, verify, sealed)
+	plaintext, signed, err := pqc.Decrypt(priv, verify, sealed)
 	if err != nil {
 		return err
 	}
