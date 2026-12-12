@@ -1,0 +1,79 @@
+# Builds the commands and the Node-API addon for Linux on amd64 and arm64,
+# tests the addon, and keeps both as artifacts of the run:
+#
+#   commands-linux-<amd64|arm64>   pqs-safe-linux-<arch>.tar.gz, with encrypt and decrypt
+#   addon-linux-<x64|arm64>        linux-<arch>/pqs.node, to unpack into node/prebuilds/
+#
+# Each architecture is built on a runner of its own kind, not cross-compiled,
+# so that the addon can be loaded and tested. Ubuntu 22.04 is used for its
+# older C library: the addon runs on glibc 2.34 or later.
+
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux-${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # node-arch is what Node.js calls the CPU, which names the addon's directory.
+          - goarch: amd64
+            node-arch: x64
+            runner: ubuntu-22.04
+          - goarch: arm64
+            node-arch: arm64
+            runner: ubuntu-22.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false # there is no go.sum to key a cache on
+
+      # 24 because the tests generate their keys with node:crypto, which
+      # needs Node.js 24.7 or later. The addon itself runs on Node.js 18 and up.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: go vet ./...
+
+      - name: Build the commands
+        env:
+          CGO_ENABLED: 0 # statically linked, so they run on any Linux
+        run: |
+          go build -trimpath -o dist/ ./cmd/encrypt ./cmd/decrypt
+          tar czf pqs-safe-linux-${{ matrix.goarch }}.tar.gz -C dist encrypt decrypt
+
+      - name: Build the addon
+        working-directory: node
+        run: npm run build
+
+      - name: Test the addon
+        working-directory: node
+        run: npm test
+
+      # A tarball, since artifacts do not keep the executable bit.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: commands-linux-${{ matrix.goarch }}
+          path: pqs-safe-linux-${{ matrix.goarch }}.tar.gz
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: addon-linux-${{ matrix.node-arch }}
+          path: node/prebuilds/
+          if-no-files-found: error

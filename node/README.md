@@ -100,6 +100,10 @@ Linux. The addon uses Node-API only, so one build per platform works on every
 supported Node.js version. A Linux build is tied to the C library it was built
 against (glibc or musl). Windows is not supported.
 
+The `build` workflow on GitHub builds and tests the Linux addons for x64 and
+arm64 on every push, and keeps them as the artifacts `addon-linux-x64` and
+`addon-linux-arm64`; unpack those into `prebuilds/`.
+
 On a platform without a prebuilt addon, importing the package throws. To use
 an addon you built yourself, set `PQS_SAFE_ADDON` to the path of its
 `pqs.node`.
