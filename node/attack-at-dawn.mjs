@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { encrypt, decrypt } from './node/pqs.mjs';
+import { encrypt, decrypt } from './pqs.mjs';
 
 const sealed = encrypt('attack at dawn', {
   key: readFileSync('hybrid-public.pem'),
