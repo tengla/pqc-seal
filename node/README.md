@@ -10,13 +10,20 @@ those of the `encrypt` and `decrypt` commands of the same project.
 
 ## Install
 
+The package is not published to the npm registry. Pack it from a checkout of
+the repository, and install the tarball:
+
 ```sh
-npm install pqs-safe
+cd pqs-safe/node
+npm pack                    # builds the addon, tests it, writes pqs-safe-0.1.0.tgz
+
+cd /path/to/your/project
+npm install /path/to/pqs-safe/node/pqs-safe-0.1.0.tgz
 ```
 
-The package carries prebuilt addons, so installing needs no compiler. Which
-platforms it covers depends on what was built before publishing; see
-[Building](#building). Node.js 18 or later.
+Packing needs Go and a C compiler; see [Building](#building). The tarball
+carries the addons that were built, so the project it is installed in needs
+neither, as long as it runs on one of those platforms. Node.js 18 or later.
 
 ## Use
 
@@ -94,9 +101,8 @@ npm test
 npm pack                       # builds for this machine, tests, and writes the tarball
 ```
 
-`npm pack` and `npm publish` include every addon that is in `prebuilds/` at
-the time, so build each platform you want to ship first, on macOS and on
-Linux. The addon uses Node-API only, so one build per platform works on every
+`npm pack` includes every addon that is in `prebuilds/` at the time, so build
+each platform you want in the tarball first, on macOS and on Linux. The addon uses Node-API only, so one build per platform works on every
 supported Node.js version. A Linux build is tied to the C library it was built
 against (glibc or musl). Windows is not supported.
 

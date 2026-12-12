@@ -12,10 +12,24 @@ standards, from Go's standard library:
   the two does. HKDF-SHA256 and AES-256-GCM.
 - **Signatures:** ML-DSA-44, ML-DSA-65 or ML-DSA-87.
 
-It comes as two commands, `encrypt` and `decrypt`, as an
-[npm package](node/README.md) for Node.js, and as a C library.
+It comes as two commands, `encrypt` and `decrypt`, as a
+[Node.js package](node/README.md), and as a C library.
 
-This code has not had an independent security review.
+## Status
+
+- **Not reviewed.** This code has not had an independent security review.
+- **Built on a draft.** ML-KEM and ML-DSA are finished standards (FIPS 203 and
+  204), but their use in HPKE, and the hybrid with X25519, are not: they come
+  from the IETF draft `draft-ietf-hpke-pq`, as Go's `crypto/hpke` implements
+  it. If the draft changes before it is published, the file format here may
+  have to change with it.
+- **Written with AI assistance.** Much of the code, the tests and this
+  documentation were written with Claude Code, an AI coding assistant; the
+  commits it took part in are marked `Co-Authored-By`. The cryptographic
+  algorithms are all Go's standard library. What this project adds is how
+  they are put together: the file format, the key parsing and the commands.
+
+If you only need to encrypt files, use [age](#compared-to-age).
 
 ## Quick start
 
@@ -102,6 +116,38 @@ it off as addressed to them.
 Not provided: forward secrecy (whoever gets the private key can read every
 file ever encrypted to it), and hiding the size of the file.
 
+## Compared to age
+
+[age](https://age-encryption.org) is the established tool for encrypting
+files, and the one to use if encryption is all you need. It has had years of
+review and use. Since v1.3.0 it has post-quantum recipients built the same way
+as the hybrid mode here, HPKE with ML-KEM-768 and X25519, and since v1.4.0
+they are its default.
+
+What pqs-safe has that age does not:
+
+- **Signatures.** age does not say who made a file. Here the sender can sign
+  it with ML-DSA, and the signature is tied to the recipient; see
+  [What signing adds](#what-signing-adds).
+- **ML-KEM on its own,** as ML-KEM-768 or ML-KEM-1024, without X25519. age's
+  post-quantum recipients are hybrid.
+- **OpenSSL key files.** Keys are standard PEM, which OpenSSL and Node.js
+  write, where age has a key format of its own.
+- **Little code.** The implementation, `internal/pqs`, is under 500 lines of
+  Go with no dependencies outside the standard library.
+
+What age has that pqs-safe does not:
+
+- **Several recipients** for one file. Here a file is encrypted to one key.
+- **Files of any size.** age encrypts as a stream; here the whole file is held
+  in memory.
+- **Passphrases,** both to encrypt a file with and to protect a key file.
+  Here private keys are stored unencrypted.
+- **SSH keys, hardware keys through plugins, and text armor.**
+- **A specification with other implementations** and shared test vectors.
+
+The two file formats are not compatible.
+
 ## File format
 
 ```
@@ -109,8 +155,9 @@ magic (4 bytes) | KEM ID (2 bytes, big endian) | KEM ciphertext | AES-256-GCM ci
 ```
 
 The six header bytes are also the HPKE `info` string, so they are
-authenticated along with the contents. The KEM ID is the HPKE one: `0x0041`
-ML-KEM-768, `0x0042` ML-KEM-1024, `0x647a` X-Wing. The magic says what was
+authenticated along with the contents. The KEM ID is the HPKE one, as assigned
+in `draft-ietf-hpke-pq`: `0x0041` ML-KEM-768, `0x0042` ML-KEM-1024, `0x647a`
+X-Wing. The magic says what was
 encrypted:
 
 | Magic  | Encrypted contents                                                    |
@@ -142,7 +189,9 @@ const { plaintext, verified } = decrypt(sealed, {
 ```
 
 The package is in [`node/`](node/README.md): the same Go code, linked into a
-native addon. Files are interchangeable with those of the commands.
+native addon. Files are interchangeable with those of the commands. It is not
+published to the npm registry; its README says how to build and install it
+from this repository.
 
 ## C library
 
@@ -172,7 +221,7 @@ with a message in `*err`. Release either with `pqs_free`. A `sign_len` or
 | `internal/pqs/` | The implementation: file format, key parsing                  |
 | `cmd/`          | The `encrypt` and `decrypt` commands, and a benchmark program |
 | `ffi/`          | The C interface                                               |
-| `node/`         | The npm package                                               |
+| `node/`         | The Node.js package                                           |
 | `completions/`  | zsh completion                                                |
 
 [Task](https://taskfile.dev) runs the common steps; `task --list-all` shows them.
@@ -184,8 +233,8 @@ with a message in `*err`. Release either with `pqs_free`. A `sign_len` or
 | `task test`                            | Run the Go tests (`go test ./...`)                 |
 | `task encrypt IN=file`, `task decrypt` | Encrypt and sign, or decrypt and verify, with them |
 | `task build-lib`                       | Build the C library into `dist/`                   |
-| `task build-napi`, `task test-node`    | Build and test the npm package                     |
-| `task pack-node`                       | Pack the npm package                               |
+| `task build-napi`, `task test-node`    | Build and test the Node.js package                 |
+| `task pack-node`                       | Pack the Node.js package into a tarball            |
 
 ## License
 
