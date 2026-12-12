@@ -6,3 +6,6 @@ node/prebuilds/
 node/*.tgz
 node_modules/
 *.pqs
+# Test keys and files, which are public on purpose
+!internal/pqs/testdata/*.pem
+!internal/pqs/testdata/*.pqs

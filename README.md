@@ -181,6 +181,7 @@ with a message in `*err`. Release either with `pqs_free`. A `sign_len` or
 | -------------------------------------- | -------------------------------------------------- |
 | `task genkeys`                         | Make the key files of the quick start              |
 | `task build`                           | Build the commands into `dist/`                    |
+| `task test`                            | Run the Go tests (`go test ./...`)                 |
 | `task encrypt IN=file`, `task decrypt` | Encrypt and sign, or decrypt and verify, with them |
 | `task build-lib`                       | Build the C library into `dist/`                   |
 | `task build-napi`, `task test-node`    | Build and test the npm package                     |

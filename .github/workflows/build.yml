@@ -1,5 +1,5 @@
-# Builds the commands and the Node-API addon for Linux on amd64 and arm64,
-# tests the addon, and keeps both as artifacts of the run:
+# Tests the Go code, builds the commands and the Node-API addon for Linux on
+# amd64 and arm64, tests the addon, and keeps both as artifacts of the run:
 #
 #   commands-linux-<amd64|arm64>   pqs-safe-linux-<arch>.tar.gz, with encrypt and decrypt
 #   addon-linux-<x64|arm64>        linux-<arch>/pqs.node, to unpack into node/prebuilds/
@@ -49,6 +49,8 @@ jobs:
           node-version: 24
 
       - run: go vet ./...
+
+      - run: go test ./...
 
       - name: Build the commands
         env:
